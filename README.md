@@ -1,4 +1,6 @@
-# traffic-sign-recognition
+# traffic 🚦 sign_americas:GTSRB
+ System using CNN, OpenCV and Streamlit (GTSRB dataset) -  CSE mini project
+
 🚸🚧🚷🚦
 
 Act as my coding partner and project guide. Help me build a simple, working, and presentable college mini-project titled:
