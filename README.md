@@ -31,8 +31,6 @@ Build a web application that allows users to upload an image of a traffic sign. 
 Use the GTSRB dataset if suitable.
 
 # Requirements
-
-- Keep the project simple and suitable for VTU 5th-semester CSE.
 - Do not make it unnecessarily complicated.
 - Avoid advanced features, APIs, databases, cloud services, or additional technologies unless genuinely needed.
 - Make the interface clean, modern, and attractive.
