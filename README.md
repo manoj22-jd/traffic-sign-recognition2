@@ -1,7 +1,6 @@
 # 🚦 Traffic Sign Recognition System
 
 # 🚸🚧🚷
-# 🚧
 
 Act as my coding partner and project guide. Help me build a simple, working, and presentable college mini-project titled:
 
