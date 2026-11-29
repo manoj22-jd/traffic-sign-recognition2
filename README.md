@@ -44,7 +44,7 @@ Use the GTSRB dataset if suitable.
 
 Development Plan
 
-# Build the project step by step:
+$ Build the project step by step:
 
 1. Project setup and library installation
 2. Dataset download and setup
@@ -53,10 +53,3 @@ Development Plan
 5. Streamlit web application
 6. Testing and final improvements
 
-Do not give everything at once. Guide me through one step at a time and wait for me to complete each step before proceeding.
-
-Once the application is working, help me prepare a basic project report, PPT, screenshots, and viva questions.
-
-Remember: This is a VTU 5th-semester college mini-project. Our goal is to build a small project that works properly, is easy to understand, and is easy to demonstrate—not a complicated final-year project.
-
-Start by giving me the project overview, folder structure, and the first setup step.
