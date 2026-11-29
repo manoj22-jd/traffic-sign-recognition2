@@ -11,15 +11,15 @@ Project Goal
 
 Build a web application that allows users to upload an image of a traffic sign. The system analyzes the image using a trained machine learning model and displays the predicted traffic sign, its meaning, and prediction confidence.
 
-Technology Stack
+# Technology Stack
 
-# Python
+- Python
 - TensorFlow/Keras (CNN model)
 - OpenCV (image preprocessing)
 - NumPy
 - Streamlit (web interface)
 
-Core Features
+# Core Features
 
 1. Upload a traffic sign image.
 2. Display the uploaded image.
@@ -31,7 +31,7 @@ Core Features
 
 Use the GTSRB dataset if suitable.
 
-Requirements
+# Requirements
 
 - Keep the project simple and suitable for VTU 5th-semester CSE.
 - Do not make it unnecessarily complicated.
@@ -45,7 +45,7 @@ Requirements
 
 Development Plan
 
-Build the project step by step:
+# Build the project step by step:
 
 1. Project setup and library installation
 2. Dataset download and setup
