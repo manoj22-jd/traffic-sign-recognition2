@@ -1,5 +1,4 @@
 # traffic-sign-recognition2
-Traffic Sign Recognition
 
 Act as my coding partner and project guide. Help me build a simple, working, and presentable college mini-project titled:
 
