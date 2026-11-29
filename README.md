@@ -13,7 +13,7 @@ Build a web application that allows users to upload an image of a traffic sign. 
 
 Technology Stack
 
-- Python
+# Python
 - TensorFlow/Keras (CNN model)
 - OpenCV (image preprocessing)
 - NumPy
