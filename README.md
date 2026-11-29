@@ -1,6 +1,7 @@
 # 🚦 Traffic Sign Recognition System
 
-# 🚸🚧🚷🚦
+# 🚸🚧🚷
+# 🚧
 
 Act as my coding partner and project guide. Help me build a simple, working, and presentable college mini-project titled:
 
@@ -44,7 +45,7 @@ Use the GTSRB dataset if suitable.
 
 Development Plan
 
-$ Build the project step by step:
+# Build the project step by step:
 
 1. Project setup and library installation
 2. Dataset download and setup
