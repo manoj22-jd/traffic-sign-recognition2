@@ -1,4 +1,19 @@
-# traffic 🚦 sign_americas:GTSRB
+🚦 Traffic Sign Recognition System
+
+Project Overview
+
+A Python-based Traffic Sign Recognition System using Computer Vision, TensorFlow and Machine Learning.
+
+Project Screenshots
+
+1. Traffic Sign Recognition Project
+
+"Traffic Sign Recognition" (images/traffic-sign-overview.jpg)
+
+2. Working Code – Live Traffic Sign Detection
+
+"Live Traffic Sign Detection" (images/traffic-sign-detection.jpg)
+
  System using CNN, OpenCV and Streamlit (GTSRB dataset) -  CSE mini project
 
 🚸🚧🚷🚦
