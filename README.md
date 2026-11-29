@@ -1,4 +1,4 @@
-🚦 Traffic Sign Recognition System
+# 🚦 Traffic Sign Recognition System
 
 Project Overview
 
@@ -10,7 +10,9 @@ Project Screenshots
 
 "Traffic Sign Recognition" (images/traffic-sign-overview.jpg)
 
-2. Working Code – Live Traffic Sign Detection
+2. Working Code – Live Traffic Sign Detectiontraffic-sign-overview.jpg
+traffic-sign-detection.jpg
+
 
 "Live Traffic Sign Detection" (images/traffic-sign-detection.jpg)
 
