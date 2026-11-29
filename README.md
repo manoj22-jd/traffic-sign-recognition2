@@ -1,4 +1,4 @@
-# traffic-sign-recognition2
+# traffic-sign-recognition
 🚸🚧🚷🚦
 
 Act as my coding partner and project guide. Help me build a simple, working, and presentable college mini-project titled:
