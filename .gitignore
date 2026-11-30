@@ -1,0 +1,51 @@
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Testing / tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Trained model files
+*.keras
+*.h5
+*.hdf5
+
+# NOTE: If you deploy this app, the model file must be available to the app.
+# Either remove "*.keras" above and commit model/traffic_sign_model.keras,
+# or track it with Git LFS.
+
+# Dataset (download GTSRB separately, it is large)
+dataset/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment files
+.env

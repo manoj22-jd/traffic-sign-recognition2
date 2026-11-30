@@ -1,0 +1,52 @@
+Test images: 12630
+Test accuracy: 95.76 %
+
+                                             precision    recall  f1-score   support
+
+                      Speed limit (20 km/h)      1.000     0.933     0.966        60
+                      Speed limit (30 km/h)      0.967     0.968     0.967       720
+                      Speed limit (50 km/h)      0.955     0.989     0.972       750
+                      Speed limit (60 km/h)      0.979     0.940     0.959       450
+                      Speed limit (70 km/h)      0.981     0.962     0.972       660
+                      Speed limit (80 km/h)      0.910     0.960     0.934       630
+               End of speed limit (80 km/h)      1.000     0.853     0.921       150
+                     Speed limit (100 km/h)      0.966     0.887     0.925       450
+                     Speed limit (120 km/h)      0.946     0.978     0.962       450
+                                 No passing      0.958     0.994     0.975       480
+      No passing for vehicles over 3.5 tons      0.985     0.977     0.981       660
+          Right-of-way at next intersection      0.884     0.926     0.905       420
+                              Priority road      0.994     0.986     0.990       690
+                                      Yield      0.992     0.999     0.995       720
+                                       Stop      1.000     0.996     0.998       270
+                                No vehicles      0.986     0.995     0.991       210
+          Vehicles over 3.5 tons prohibited      0.980     0.987     0.983       150
+                                   No entry      0.992     0.989     0.990       360
+                            General caution      0.942     0.910     0.926       390
+                Dangerous curve to the left      0.908     0.983     0.944        60
+               Dangerous curve to the right      0.856     0.989     0.918        90
+                               Double curve      0.891     0.911     0.901        90
+                                 Bumpy road      0.887     0.983     0.933       120
+                              Slippery road      0.877     0.947     0.910       150
+                  Road narrows on the right      0.921     0.911     0.916        90
+                                  Road work      0.984     0.892     0.936       480
+                            Traffic signals      0.915     0.894     0.904       180
+                                Pedestrians      1.000     0.483     0.652        60
+                          Children crossing      0.978     0.893     0.934       150
+                          Bicycles crossing      0.746     0.978     0.846        90
+                         Beware of ice/snow      0.797     0.707     0.749       150
+                      Wild animals crossing      0.928     0.996     0.961       270
+        End of all speed and passing limits      0.952     1.000     0.976        60
+                           Turn right ahead      0.991     0.995     0.993       210
+                            Turn left ahead      0.975     0.983     0.979       120
+                                 Ahead only      0.990     0.995     0.992       390
+                       Go straight or right      0.983     0.975     0.979       120
+                        Go straight or left      0.967     0.983     0.975        60
+                                 Keep right      0.970     0.980     0.975       690
+                                  Keep left      0.966     0.956     0.961        90
+                       Roundabout mandatory      0.908     0.989     0.947        90
+                          End of no passing      0.958     0.767     0.852        60
+End of no passing by vehicles over 3.5 tons      0.936     0.978     0.957        90
+
+                                   accuracy                          0.958     12630
+                                  macro avg      0.947     0.939     0.940     12630
+                               weighted avg      0.959     0.958     0.957     12630
