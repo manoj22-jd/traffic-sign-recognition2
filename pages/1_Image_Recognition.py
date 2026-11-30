@@ -1,6 +1,7 @@
 import streamlit as st
 import os
 import sys
+import tempfile
 from PIL import Image
 
 # Ensure the root folder is in the path so predict.py works
@@ -20,13 +21,13 @@ st.subheader("Try a sample image")
 dataset_dir = os.path.join(os.path.dirname(__file__), '..', 'dataset', 'Train', '25')
 
 if os.path.exists(dataset_dir):
-    sample_files = [f for f in os.listdir(dataset_dir) if f.endswith(('.png', '.jpg', '.jpeg'))]
+    sample_files = [f for f in os.listdir(dataset_dir) if f.endswith(('.png', '.jpg', '.jpeg', '.ppm'))]
     if sample_files:
         selected_sample = st.selectbox("Select a sample from the dataset:", sample_files)
         
         if st.button("Load Sample"):
-            img_path = os.path.join(dataset_dir, selected_sample)
-            st.session_state['uploaded_image'] = img_path
+            st.session_state['uploaded_image'] = os.path.join(dataset_dir, selected_sample)
+            st.session_state['is_sample'] = True
 else:
     st.warning("Sample dataset folder not found on the server.")
 
@@ -36,25 +37,30 @@ st.divider()
 st.subheader("Or upload your own image")
 uploaded_file = st.file_uploader("Choose an image (JPG, JPEG or PNG)", type=["jpg", "jpeg", "png"])
 
-# Logic to determine which image to show
-image_to_process = None
-
+# Clear sample image if user uploads a new one
 if uploaded_file is not None:
-    image_to_process = uploaded_file
-elif 'uploaded_image' in st.session_state:
-    image_to_process = st.session_state['uploaded_image']
+    st.session_state['uploaded_image'] = uploaded_file
+    st.session_state['is_sample'] = False
 
 # --- PREDICTION SECTION ---
-if image_to_process is not None:
+if 'uploaded_image' in st.session_state and st.session_state['uploaded_image'] is not None:
+    image_data = st.session_state['uploaded_image']
+    
     try:
         # Display the image
-        st.image(image_to_process, caption="Selected Image", width=300)
+        st.image(image_data, caption="Selected Image", width=300)
         
         with st.spinner("Analyzing image..."):
-            # Call the predict function from predict.py
-            # Note: predict_file might need a file path or file object depending on how you wrote it.
-            # We'll pass the image_to_process directly.
-            result = predict_file(image_to_process)
+            # If it's an uploaded file (BytesIO), save it to a temp file first
+            if not st.session_state.get('is_sample', False):
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp_file:
+                    tmp_file.write(image_data.getvalue())
+                    tmp_path = tmp_file.name
+                result = predict_file(tmp_path)
+                os.remove(tmp_path) # Clean up the temp file
+            else:
+                # It's a sample image path, so just pass the path
+                result = predict_file(image_data)
             
             sign_name = result['sign_name']
             confidence = result['confidence']
