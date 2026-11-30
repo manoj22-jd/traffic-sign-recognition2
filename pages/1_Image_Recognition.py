@@ -10,32 +10,45 @@ from predict import predict_file
 st.title("🖼️ Image Recognition")
 
 st.markdown("""
-Upload a photo of a traffic sign, or use one of our sample images below to test the model.
+Upload a photo of a traffic sign, or try the samples below to see how the model performs on different types of images.
 """)
 
 # --- SAMPLE IMAGES SECTION ---
 st.subheader("Try a sample image")
-col1, col2 = st.columns(2)
 
+# 1. Meta folder (Clean icons)
+meta_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'dataset', 'Meta'))
+meta_files = []
+if os.path.exists(meta_dir):
+    meta_files = [f for f in os.listdir(meta_dir) if f.endswith(('.png', '.jpg', '.jpeg'))]
+
+# 2. Assets folder (Real Test photos)
 assets_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'assets'))
-roadwork_path = os.path.join(assets_dir, 'roadwork.png')
-stop_path = os.path.join(assets_dir, 'stop.png')
+asset_files = []
+if os.path.exists(assets_dir):
+    asset_files = [f for f in os.listdir(assets_dir) if f.endswith(('.png', '.jpg', '.jpeg'))]
+
+col1, col2 = st.columns(2)
 
 sample_choice = None
 
 with col1:
-    if os.path.exists(roadwork_path):
-        if st.button("Load Road Work Sample"):
-            sample_choice = roadwork_path
+    st.markdown("**Clean Icons (Meta)**")
+    if meta_files:
+        selected_meta = st.selectbox("Select a Meta icon:", sorted(meta_files), key="meta_select")
+        if st.button("Load Meta Icon"):
+            sample_choice = os.path.join(meta_dir, selected_meta)
     else:
-        st.warning("Road work sample missing.")
+        st.warning("Meta folder not found on server.")
 
 with col2:
-    if os.path.exists(stop_path):
-        if st.button("Load Stop Sample"):
-            sample_choice = stop_path
+    st.markdown("**Real Photos (Test)**")
+    if asset_files:
+        selected_asset = st.selectbox("Select a Test photo:", sorted(asset_files), key="asset_select")
+        if st.button("Load Test Photo"):
+            sample_choice = os.path.join(assets_dir, selected_asset)
     else:
-        st.warning("Stop sample missing.")
+        st.warning("Assets folder not found on server. Please add images to the 'assets' folder.")
 
 st.divider()
 
@@ -57,19 +70,16 @@ elif sample_choice is not None:
 # --- PREDICTION SECTION ---
 if image_to_process is not None:
     try:
-        # Display the image
         st.image(image_to_process, caption="Selected Image", width=300)
         
         with st.spinner("Analyzing image..."):
             if is_uploaded_file:
-                # Save uploaded file to temp
                 with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp_file:
                     tmp_file.write(image_to_process.getvalue())
                     tmp_path = tmp_file.name
                 class_id, sign_name, confidence, status = predict_file(tmp_path)
                 os.remove(tmp_path)
             else:
-                # It's a local sample path
                 class_id, sign_name, confidence, status = predict_file(image_to_process)
             
             # Display Results
@@ -83,7 +93,7 @@ if image_to_process is not None:
             st.progress(float(confidence))
             st.caption(f"Status: {status} | Class ID: {class_id}")
             
-            st.info("Note: High confidence does not guarantee correctness. The model was trained on real GTSRB photos and may struggle with clean computer icons.")
+            st.info("Note: High confidence does not guarantee correctness. The model was trained on real GTSRB photos and may struggle with clean computer icons (like the Meta folder).")
             
     except Exception as e:
         st.error(f"An error occurred while processing the image: {e}")
