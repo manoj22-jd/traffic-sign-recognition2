@@ -2,7 +2,6 @@ import streamlit as st
 import os
 import sys
 import tempfile
-from PIL import Image
 
 # Ensure the root folder is in the path so predict.py works
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -16,20 +15,27 @@ Upload a photo of a traffic sign, or use one of our sample images below to test 
 
 # --- SAMPLE IMAGES SECTION ---
 st.subheader("Try a sample image")
+col1, col2 = st.columns(2)
 
-# We look for the dataset folder in the root directory
-dataset_dir = os.path.join(os.path.dirname(__file__), '..', 'dataset', 'Train', '25')
+assets_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'assets'))
+roadwork_path = os.path.join(assets_dir, 'roadwork.png')
+stop_path = os.path.join(assets_dir, 'stop.png')
 
-if os.path.exists(dataset_dir):
-    sample_files = [f for f in os.listdir(dataset_dir) if f.endswith(('.png', '.jpg', '.jpeg', '.ppm'))]
-    if sample_files:
-        selected_sample = st.selectbox("Select a sample from the dataset:", sample_files)
-        
-        if st.button("Load Sample"):
-            st.session_state['uploaded_image'] = os.path.join(dataset_dir, selected_sample)
-            st.session_state['is_sample'] = True
-else:
-    st.warning("Sample dataset folder not found on the server.")
+sample_choice = None
+
+with col1:
+    if os.path.exists(roadwork_path):
+        if st.button("Load Road Work Sample"):
+            sample_choice = roadwork_path
+    else:
+        st.warning("Road work sample missing.")
+
+with col2:
+    if os.path.exists(stop_path):
+        if st.button("Load Stop Sample"):
+            sample_choice = stop_path
+    else:
+        st.warning("Stop sample missing.")
 
 st.divider()
 
@@ -37,33 +43,34 @@ st.divider()
 st.subheader("Or upload your own image")
 uploaded_file = st.file_uploader("Choose an image (JPG, JPEG or PNG)", type=["jpg", "jpeg", "png"])
 
-# Clear sample image if user uploads a new one
+# Determine which image to process
+image_to_process = None
+is_uploaded_file = False
+
 if uploaded_file is not None:
-    st.session_state['uploaded_image'] = uploaded_file
-    st.session_state['is_sample'] = False
+    image_to_process = uploaded_file
+    is_uploaded_file = True
+elif sample_choice is not None:
+    image_to_process = sample_choice
+    is_uploaded_file = False
 
 # --- PREDICTION SECTION ---
-if 'uploaded_image' in st.session_state and st.session_state['uploaded_image'] is not None:
-    image_data = st.session_state['uploaded_image']
-    
+if image_to_process is not None:
     try:
         # Display the image
-        st.image(image_data, caption="Selected Image", width=300)
+        st.image(image_to_process, caption="Selected Image", width=300)
         
         with st.spinner("Analyzing image..."):
-            # If it's an uploaded file (BytesIO), save it to a temp file first
-            if not st.session_state.get('is_sample', False):
+            if is_uploaded_file:
+                # Save uploaded file to temp
                 with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp_file:
-                    tmp_file.write(image_data.getvalue())
+                    tmp_file.write(image_to_process.getvalue())
                     tmp_path = tmp_file.name
-                result = predict_file(tmp_path)
-                os.remove(tmp_path) # Clean up the temp file
+                class_id, sign_name, confidence, status = predict_file(tmp_path)
+                os.remove(tmp_path)
             else:
-                # It's a sample image path, so just pass the path
-                result = predict_file(image_data)
-            
-            sign_name = result['sign_name']
-            confidence = result['confidence']
+                # It's a local sample path
+                class_id, sign_name, confidence, status = predict_file(image_to_process)
             
             # Display Results
             st.subheader("Result")
@@ -74,6 +81,7 @@ if 'uploaded_image' in st.session_state and st.session_state['uploaded_image'] i
                 
             st.write(f"**Confidence:** {confidence * 100:.2f}%")
             st.progress(float(confidence))
+            st.caption(f"Status: {status} | Class ID: {class_id}")
             
             st.info("Note: High confidence does not guarantee correctness. The model was trained on real GTSRB photos and may struggle with clean computer icons.")
             
