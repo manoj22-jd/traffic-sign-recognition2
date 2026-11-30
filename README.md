@@ -1,4 +1,4 @@
-# Traffic Sign Recognition System Using Deep Learning
+# 🚦Traffic Sign Recognition System Using Deep Learning
 
 A VTU 5th Semester CSE mini project that recognises traffic signs from images using a
 Convolutional Neural Network trained on the **German Traffic Sign Recognition Benchmark
