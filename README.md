@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/logo.png" alt="SignSight AI logo" width="140" />
-
 # S I G N S I G H T &nbsp; A I
 
 **Indian Traffic Sign Recognition — Real-Time Deep Learning Platform**
