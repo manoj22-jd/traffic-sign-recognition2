@@ -19,8 +19,6 @@
 
 <br/><br/>
 
-<img src="docs/dashboard.png" alt="SignSight AI dashboard" width="95%" />
-
 </div>
 
 ---
