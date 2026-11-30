@@ -1,49 +1,75 @@
+import streamlit as st
 import os
 import sys
-
-import numpy as np
-import streamlit as st
 from PIL import Image
 
-# Make sure the project root is importable when this page runs from the pages/ folder.
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
-
-from predict import predict_image, CONFIDENCE_THRESHOLD  # noqa: E402
-
-st.set_page_config(page_title="Image Recognition", page_icon="🚦", layout="wide")
+# Ensure the root folder is in the path so predict.py works
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from predict import predict_file
 
 st.title("🖼️ Image Recognition")
-st.write("Upload a traffic sign image. A CNN trained on the GTSRB dataset will predict the sign.")
 
-uploaded = st.file_uploader("Choose an image (JPG, JPEG or PNG)", type=["jpg", "jpeg", "png"])
+st.markdown("""
+Upload a photo of a traffic sign, or use one of our sample images below to test the model.
+""")
 
-if uploaded is not None:
+# --- SAMPLE IMAGES SECTION ---
+st.subheader("Try a sample image")
+
+# We look for the dataset folder in the root directory
+dataset_dir = os.path.join(os.path.dirname(__file__), '..', 'dataset', 'Train', '25')
+
+if os.path.exists(dataset_dir):
+    sample_files = [f for f in os.listdir(dataset_dir) if f.endswith(('.png', '.jpg', '.jpeg'))]
+    if sample_files:
+        selected_sample = st.selectbox("Select a sample from the dataset:", sample_files)
+        
+        if st.button("Load Sample"):
+            img_path = os.path.join(dataset_dir, selected_sample)
+            st.session_state['uploaded_image'] = img_path
+else:
+    st.warning("Sample dataset folder not found on the server.")
+
+st.divider()
+
+# --- UPLOAD SECTION ---
+st.subheader("Or upload your own image")
+uploaded_file = st.file_uploader("Choose an image (JPG, JPEG or PNG)", type=["jpg", "jpeg", "png"])
+
+# Logic to determine which image to show
+image_to_process = None
+
+if uploaded_file is not None:
+    image_to_process = uploaded_file
+elif 'uploaded_image' in st.session_state:
+    image_to_process = st.session_state['uploaded_image']
+
+# --- PREDICTION SECTION ---
+if image_to_process is not None:
     try:
-        image = Image.open(uploaded).convert("RGB")
-    except Exception:
-        st.error("This file could not be read as an image. Please upload a valid JPG or PNG.")
-        st.stop()
-
-    st.image(image, caption="Uploaded image", width=250)
-
-    try:
-        class_id, name, confidence, status = predict_image(np.array(image))
-    except Exception as error:
-        st.error("Prediction failed: " + str(error))
-        st.stop()
-
-    st.subheader("Result")
-    if status == "Recognised":
-        st.success("Predicted sign: " + name)
-    else:
-        st.warning("Low confidence. The model is not sure, so no sign name is shown.")
-
-    st.write("Confidence: " + str(round(confidence * 100, 1)) + " %")
-    st.progress(min(max(confidence, 0.0), 1.0))
-    st.write("Status: " + status)
-    st.caption(
-        "Confidence threshold: " + str(int(CONFIDENCE_THRESHOLD * 100)) + " %. "
-        "A high confidence does not guarantee a correct prediction."
-    )
+        # Display the image
+        st.image(image_to_process, caption="Selected Image", width=300)
+        
+        with st.spinner("Analyzing image..."):
+            # Call the predict function from predict.py
+            # Note: predict_file might need a file path or file object depending on how you wrote it.
+            # We'll pass the image_to_process directly.
+            result = predict_file(image_to_process)
+            
+            sign_name = result['sign_name']
+            confidence = result['confidence']
+            
+            # Display Results
+            st.subheader("Result")
+            if confidence >= 0.80:
+                st.success(f"**Predicted sign:** {sign_name}")
+            else:
+                st.warning(f"**Predicted sign:** {sign_name} (Low Confidence)")
+                
+            st.write(f"**Confidence:** {confidence * 100:.2f}%")
+            st.progress(float(confidence))
+            
+            st.info("Note: High confidence does not guarantee correctness. The model was trained on real GTSRB photos and may struggle with clean computer icons.")
+            
+    except Exception as e:
+        st.error(f"An error occurred while processing the image: {e}")
