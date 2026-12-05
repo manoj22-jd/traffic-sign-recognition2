@@ -51,7 +51,7 @@ IMG_SIZE = 32
 SEED = 42
 VAL_FRACTION = 0.2
 ECE_BINS = 15
-ABSTENTION_TARGET_ACC = 0.95
+ABSTENTION_TARGET_COVERAGE = 0.95
 TEMP_LO = 0.1
 TEMP_HI = 10.0
 
@@ -178,34 +178,40 @@ def ece_score(probs, labels, n_bins=ECE_BINS):
     return float(ece)
 
 
-def choose_abstention_threshold(calib_conf, calib_correct, target=ABSTENTION_TARGET_ACC):
-    """Choose smallest tau such that accepted (conf>=tau) accuracy >= target.
+def choose_abstention_threshold_coverage(calib_conf, calib_correct, target_coverage=ABSTENTION_TARGET_COVERAGE):
+    """Choose tau so that coverage (fraction accepted) ~= target_coverage.
 
-    Maximize coverage. Returns (tau, coverage, accuracy_accepted).
+    Accepts the top ``target_coverage`` fraction of the most confident
+    validation predictions and abstains on the rest. Returns
+    (tau, coverage, accuracy_accepted).
     """
-    # candidate thresholds: unique confidences (ascending) plus a sentinel above max
     cands = np.unique(calib_conf)
     best_tau = None
-    best_cov = -1.0
+    best_gap = None
+    best_cov = 0.0
     best_acc = 0.0
-    # try each unique confidence as threshold (accept conf >= tau)
+    n = len(calib_conf)
     for tau in cands:
         mask = calib_conf >= tau
         cnt = int(mask.sum())
         if cnt == 0:
             continue
-        acc = float(calib_correct[mask].mean())
-        cov = float(cnt / len(calib_conf))
-        if acc >= target and cov > best_cov:
+        cov = float(cnt / n)
+        acc = float(calib_correct[mask].mean()) if cnt > 0 else 0.0
+        gap = abs(cov - target_coverage)
+        # prefer coverage <= target when tied (slightly more abstention)
+        tiebreak = 0 if cov <= target_coverage else 1
+        key = (gap, tiebreak)
+        if best_gap is None or key < best_gap:
+            best_gap = key
+            best_tau = float(tau)
             best_cov = cov
             best_acc = acc
-            best_tau = float(tau)
     if best_tau is None:
-        # target not achievable: abstain (threshold above max confidence)
         best_tau = float(calib_conf.max()) + 1e-9
         mask = calib_conf >= best_tau
         cnt = int(mask.sum())
-        best_cov = float(cnt / len(calib_conf)) if len(calib_conf) else 0.0
+        best_cov = float(cnt / n) if n else 0.0
         best_acc = float(calib_correct[mask].mean()) if cnt > 0 else 0.0
     return best_tau, best_cov, best_acc
 
@@ -246,7 +252,7 @@ def main():
     val_conf = probs_val_cal.max(axis=1)
     val_pred = probs_val_cal.argmax(axis=1)
     val_correct = (val_pred == y_val).astype(float)
-    tau, val_cov, val_acc = choose_abstention_threshold(val_conf, val_correct, ABSTENTION_TARGET_ACC)
+    tau, val_cov, val_acc = choose_abstention_threshold_coverage(val_conf, val_correct, ABSTENTION_TARGET_COVERAGE)
     print("Threshold tau=%.6f  val_coverage=%.4f  val_acc_at_tau=%.4f" % (tau, val_cov, val_acc))
 
     # --- Apply to test set ---
@@ -283,7 +289,7 @@ def main():
         "seed": int(SEED),
         "val_fraction": float(VAL_FRACTION),
         "ece_n_bins": int(ECE_BINS),
-        "abstention_target_accuracy": float(ABSTENTION_TARGET_ACC),
+        "abstention_target_coverage": float(ABSTENTION_TARGET_COVERAGE),
         "val_coverage_at_threshold": float(val_cov),
         "val_accuracy_at_threshold": float(val_acc),
         "test_skipped_unreadable": int(tskipped),

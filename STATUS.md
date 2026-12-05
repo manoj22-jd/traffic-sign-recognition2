@@ -5,8 +5,9 @@ session. Nothing here is copied from README claims unless it matches a file on d
 
 ## Phase
 
-M1 EVAL CORE COMPLETE (Loop 1) — `eval_m1.py` written and run; `results/eval_metrics.json`
-and `results/leakage_report.json` generated. Awaiting review before M2.
+M3 CORRUPTION ENGINE COMPLETE (Loop 3) — `corrupt_m3.py` run; `results/degradation_curves.json`
+generated; M2 abstention threshold fixed (coverage-targeted) and `results/calibration.json`
+regenerated. Awaiting review before M4.
 
 ## Environment
 
@@ -173,3 +174,38 @@ written and parsed; JSON contains all required keys. Deterministic given seed 42
 - `app.py`, `predict.py`, `evaluate.py` not modified.
 
 **Phase update:** M2 calibration artifacts generated; awaiting review before M3.
+
+## Loop 3 — M3 Corruption Engine + Curves (2026-12-05)
+
+**Built:** `corrupt_m3.py` — six deterministic corruptions (fog, glare, blur, rain,
+occlusion, JPEG) at severity 0..5 applied to 32x32 model inputs; temperature
+scaling T=0.4884; determinism check (`--test-determinism`) verifying
+byte-identical output across repeated calls. Writes
+`results/degradation_curves.json`. Also fixed M2 abstention in `calibrate_m2.py`
+to a coverage target (accept top 95 %, abstain bottom 5 %).
+
+**M2 fix measured (real):**
+- tau = 0.999018 (was 0.2910, degenerate accept-all).
+- val coverage = 0.9500 (was 1.0000); val accuracy at tau = 1.0000.
+- test coverage = 0.8712; test accuracy at threshold = 0.9932 (n_test=12,630).
+
+**M3 measured (real, n=500 sample, seed 42, T=0.4884):**
+Baseline (severity 0) accuracy = 0.9600, mean conf = 0.9854 for all corruptions.
+
+- fog:     acc 0.9580/0.9380/0.9080/0.8800/0.8160 (sev 1..5); conf 0.9758..0.8844
+- glare:   acc 0.9000/0.8340/0.7780/0.6400/0.2820; conf 0.9723..0.6747
+- blur:    acc 0.9460/0.9240/0.8680/0.8020/0.7000; conf 0.9757..0.8747
+- rain:    acc 0.5720/0.6720/0.3560/0.5180/0.2480; conf 0.9517..0.9403
+- occlusion: acc 0.5400/0.1380/0.0460/0.0640/0.0540; conf 0.9574..0.8354
+- jpeg:    acc 0.9460/0.9380/0.9420/0.9220/0.9040; conf 0.9798..0.9630
+
+**Verification:** determinism check passed for all 6 corruptions x 6 severities;
+`results/degradation_curves.json` written and parsed; exit code 0. Rain accuracy is
+non-monotonic across severities (random drop placement); reported as measured.
+
+**Limitations / honesty:**
+- Corruptions applied to 32x32 model inputs, not original-resolution images.
+- Occlusion is a hand-placed black patch, not an adversarial attack.
+- Test set held-out status unproven (B3); metrics carry that caveat.
+- Accuracy/confidence are calibrated (T=0.4884) but validation split is
+  training-derived, so abstention/calibration remain optimistic.

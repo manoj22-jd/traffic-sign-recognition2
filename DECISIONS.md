@@ -51,4 +51,17 @@ this file holds project-specific decisions and their rationale.
   accuracy_on_test_at_threshold=0.95772, n_test=12,630. Results saved to
   `results/calibration.json`.
 - **D14:** Did not modify `app.py`, `predict.py`, or `evaluate.py`.
-
+
+## Loop 3 — M3 Corruption Engine + Curves (2026-12-05)
+
+- **D15 (approved):** Abstention target changed from accuracy (>=0.95) to
+  coverage (accept top 95 %, abstain bottom 5 %) on the validation set.
+  Result tau=0.999018, val coverage=0.9500, val acc at tau=1.0, test
+  coverage=0.8712, test acc at tau=0.9932. Fixes degenerate M2 threshold.
+- **D16:** New script `corrupt_m3.py`. Six corruptions (fog, glare, blur, rain,
+  occlusion, JPEG) at severity 0..5, applied to 32x32 model inputs. T=0.4884.
+- **D17:** Determinism via fixed seeds; verified by `--test-determinism` flag
+  (all 6 x 6 byte-identical).
+- **D18:** Sample of 500 test images (seed 42, sorted indices). Results saved to
+  `results/degradation_curves.json` with n_test_images, timestamp, data arrays.
+- **D19:** Did not modify `app.py`, `predict.py`, or `evaluate.py`.
