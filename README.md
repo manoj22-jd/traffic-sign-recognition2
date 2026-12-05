@@ -1,4 +1,32 @@
+trust-lab
 # Traffic Sign Recognition — Trust Lab
+
+<div align="center">
+
+# S I G N S I G H T &nbsp; A I
+
+**Indian Traffic Sign Recognition — Real-Time Deep Learning Platform**
+
+[Website](https://your-demo-link.com) | [Live Demo](https://your-demo-link.com) | [Docs](docs/) | [Report a Bug](https://github.com/USERNAME/SignSight-AI/issues)
+
+<br/>
+
+<img src="https://img.shields.io/badge/LIVE%20DEMO-TRY%20IT%20NOW-e11d2e?style=for-the-badge" />
+<img src="https://img.shields.io/badge/PYTHON-3.10+-c0c0c0?style=for-the-badge&logo=python&logoColor=black" />
+<img src="https://img.shields.io/badge/TENSORFLOW-KERAS-ff6f00?style=for-the-badge&logo=tensorflow&logoColor=white" />
+<img src="https://img.shields.io/badge/FLASK-BACKEND-000000?style=for-the-badge&logo=flask&logoColor=white" />
+
+<img src="https://img.shields.io/badge/LICENSE-MIT-e11d2e?style=for-the-badge" />
+<img src="https://img.shields.io/github/stars/USERNAME/SignSight-AI?style=for-the-badge&color=ffd400&label=STARS" />
+<img src="https://img.shields.io/github/forks/USERNAME/SignSight-AI?style=for-the-badge&color=c0c0c0&label=FORKS" />
+
+<br/><br/>
+
+</div>
+
+---
+# 🚦Traffic Sign Recognition System Using Deep Learning
+main
 
 A VTU 5th Semester CSE mini project that recognises traffic signs from images using a
 Convolutional Neural Network trained on the **German Traffic Sign Recognition Benchmark
