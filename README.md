@@ -1,4 +1,6 @@
-#  🚦Traffic Sign Recognition 🚦
+<div align="center">
+ 
+ #  🚦Traffic Sign Recognition 🚦
 
 <div align="center">
 
