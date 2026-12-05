@@ -28,4 +28,27 @@ this file holds project-specific decisions and their rationale.
 - **D6:** No changes to `app.py`, `predict.py`, or `evaluate.py` (per instruction).
 - **D7:** `DECISIONS.md` was previously overwritten with a copy of `AGENTS.md` content
   (Loop 0 mistake). Replaced with this decisions log; no unique decisions were lost.
-"""
+"""
+
+## Loop 2 — M2 Calibration + Abstention (2026-12-05)
+
+- **D8 (approved):** Split `dataset/Train.csv` 80/20 (train/val) with seed 42,
+  stratified by class, via numpy (scikit-learn not installed and no network).
+  n_train=31,367, n_val=7,842.
+- **D9:** No scipy/sklearn available; temperature fit via dependency-free
+  golden-section search on T in [0.1, 10.0] minimizing NLL. Result T=0.4884.
+- **D10:** Logits recovered from softmax output as log(clip(p,1e-12,1)) (shift
+  invariant, so temperature scaling is equivalent to true temperature scaling).
+- **D11:** ECE uses 15 equal-width confidence bins. ECE before=0.00720,
+  after=0.00104 on the validation set.
+- **D12:** Abstention threshold chosen on validation to maximize coverage subject
+  to accepted accuracy >= 0.95. Result tau=0.2910, val coverage=1.0 (degenerate:
+  the 95% target is trivially met by accept-all because val accuracy is 99.71%).
+  Threshold is therefore the minimum validation confidence; on the test set this
+  abstains ~0.01% of images. Documented as a limitation of the (training-derived)
+  validation set.
+- **D13:** Applied T and tau to the test set: coverage_on_test=0.99992,
+  accuracy_on_test_at_threshold=0.95772, n_test=12,630. Results saved to
+  `results/calibration.json`.
+- **D14:** Did not modify `app.py`, `predict.py`, or `evaluate.py`.
+

@@ -138,3 +138,38 @@ and parsed; exit code 0. `app.py`, `predict.py`, `evaluate.py` were not modified
 (same recording/track across splits) and augmented variants are NOT ruled out. The 8
 leaked images are a lower bound on leakage. Held-out status of the test set remains
 unproven.
+
+## Loop 2 — M2 Calibration + Abstention (2026-12-05)
+
+**Built:** `calibrate_m2.py` — dependency-free (no scipy/sklearn). Splits
+`dataset/Train.csv` 80/20 (seed 42, stratified by class, numpy), runs model on
+val to get probabilities, recovers logits via log(clip(p)), fits T via
+golden-section search, computes ECE (15 bins) before/after, chooses abstention
+threshold on val (maximize coverage, accepted accuracy >= 0.95), applies T +
+threshold to the test set, writes `results/calibration.json`.
+
+**Measured (real, on this machine):**
+- n_train=31,367, n_val=7,842, n_test=12,630; 0 skipped/unreadable.
+- Temperature T = 0.4884 (lower bound widened to 0.1; optimum is interior).
+- ECE before = 0.00720, ECE after = 0.00104 (val set, 15 bins).
+- Abstention threshold tau = 0.2910; val coverage = 1.0000 (degenerate — see
+  note); val accuracy at tau = 0.9971.
+- Test: coverage_on_test = 0.99992, accuracy_on_test_at_threshold = 0.95772.
+
+**Verification:** script ran to completion (exit 0); `results/calibration.json`
+written and parsed; JSON contains all required keys. Deterministic given seed 42.
+
+**Limitations / honesty:**
+- Validation split is derived from the training data, not an independent held-out
+  set; model was trained on the complementary 80%, so val metrics are optimistic.
+- 95% abstention target is trivially met by accept-all on this easy val set
+  (val accuracy 99.71%), so tau collapses to the minimum val confidence and
+  abstention is effectively inactive (coverage ~100%). A stricter target or a
+  genuinely held-out validation set would be needed for meaningful abstention.
+- Test set held-out status unproven (BLOCKERS B3: 8 byte-identical train/test
+  duplicates); test metrics carry that caveat.
+- scipy/sklearn absent → split not bit-identical to sklearn's
+  `train_test_split`; documented in JSON (`split_method`).
+- `app.py`, `predict.py`, `evaluate.py` not modified.
+
+**Phase update:** M2 calibration artifacts generated; awaiting review before M3.
