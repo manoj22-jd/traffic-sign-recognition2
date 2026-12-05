@@ -79,3 +79,16 @@ this file holds project-specific decisions and their rationale.
   verified results table with sources, and limitations; unbacked "Validation accuracy
   99.29 %" claim qualified/removed.
 - **D24:** Did not modify `app.py` (still hardcodes metrics) — out of scope for this slice.
+
+## Loop 6 — M7 Final Polish: dynamic metrics in app.py (2026-12-05)
+
+- **D25:** `app.py` now reads accuracy, n, n_correct, evaluated_at from
+  `results/eval_metrics.json` and macro F1 from the `macro avg` row of
+  `results/classification_report.txt` via a single `_load_metrics()` helper.
+- **D26:** Hardcoded fallback values are "95.76 %" (accuracy), "0.940" (macro F1),
+  "12,630" (n), "12,095" (n_correct). If either source file is missing/unreadable, a
+  visible `st.warning(...)` is shown above the metric cards naming the failed file(s).
+- **D27:** Two extra transparency metrics added: "Test images (n)" and "Correct
+  predictions"; plus an "Evaluated at" caption from `evaluated_at`.
+- **D28:** `app.py` compile-checked (`py_compile`, exit 0); no Streamlit runtime smoke
+  run in this loop.

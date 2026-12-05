@@ -237,6 +237,36 @@ when the app is launched.
 later M4 slice; only the precomputed curves are shown. Calibration/abstention
 remain optimistic (validation split derived from training data).
 
+## Loop 6 — M7 Final Polish: dynamic metrics in app.py (2026-12-05)
+
+**Built:** replaced the two hardcoded `st.metric` values in `app.py` with dynamic reads.
+
+- Added `_load_metrics()` helper (top of `app.py`): reads accuracy, n, n_correct,
+  evaluated_at from `results/eval_metrics.json`; reads macro F1 from the `macro avg`
+  row of `results/classification_report.txt`.
+- Replaced `"95.76 %"` / `"0.940"` with values computed from the JSON/text at runtime.
+- Fallback: if `eval_metrics.json` is missing/unreadable, use "95.76 %"; if
+  `classification_report.txt` is missing/unreadable, use "0.940". If either source is
+  missing, show a visible `st.warning(...)` directly above the metric cards naming which
+  file(s) failed.
+- Added two transparency metrics: "Test images (n)" (12,630) and "Correct predictions"
+  (12,095), both from `eval_metrics.json`, with the same hardcoded fallback.
+- Added a "Evaluated at" caption from `evaluated_at` when available.
+
+**Measured / verified (real):**
+- `_load_metrics()` returns accuracy=0.957641 (n=12630, n_correct=12095, evaluated_at=
+  "2026-12-05T12:01:10.981132") and macro_f1=0.940 when both files are present.
+- Displayed strings: Test accuracy = "95.76 %", Macro F1 = "0.940", Test images (n) =
+  "12,630", Correct predictions = "12,095".
+- Compile check: `venv/Scripts/python -m py_compile app.py` — exit 0.
+- Any streamlit runtime smoke / browser launch NOT run in this loop.
+
+**Verification:** compile check passed; logic traced against the two result files on disk.
+
+**Limitations:** app.py edit not yet reviewed in a running Streamlit session. If the result
+files are deleted or renamed, the warning appears but hardcoded values persist — that is
+intentional and consistent with the honesty rules.
+
 ## Loop 5 — M5 Model Card + Docs (2026-12-05)
 
 **Built:** rewrote `pages/2_Model_Information.py` as a true Model Card; updated `README.md`.
