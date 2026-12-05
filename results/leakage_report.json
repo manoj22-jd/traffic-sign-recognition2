@@ -1,0 +1,181 @@
+{
+  "checked_at": "2026-12-05T12:01:32.142937",
+  "n_train": 39209,
+  "n_train_images_hashed": 39209,
+  "n_test": 12630,
+  "train_unreadable": 0,
+  "test_unreadable": 0,
+  "exact_file_duplicate_count": 8,
+  "exact_content_duplicate_count": 8,
+  "filename_overlap_count": 0,
+  "path_overlap_count": 0,
+  "test_internal_duplicate_count": 0,
+  "exact_file_duplicate_pairs_sample": [
+    {
+      "test": "Test/00666.png",
+      "train": "Train/14/00014_00023_00019.png"
+    },
+    {
+      "test": "Test/02291.png",
+      "train": "Train/14/00014_00023_00000.png"
+    },
+    {
+      "test": "Test/03546.png",
+      "train": "Train/14/00014_00023_00013.png"
+    },
+    {
+      "test": "Test/03594.png",
+      "train": "Train/14/00014_00023_00010.png"
+    },
+    {
+      "test": "Test/04548.png",
+      "train": "Train/14/00014_00023_00006.png"
+    },
+    {
+      "test": "Test/09384.png",
+      "train": "Train/14/00014_00023_00007.png"
+    },
+    {
+      "test": "Test/09575.png",
+      "train": "Train/14/00014_00023_00016.png"
+    },
+    {
+      "test": "Test/11906.png",
+      "train": "Train/14/00014_00023_00003.png"
+    }
+  ],
+  "exact_content_duplicate_pairs_sample": [
+    {
+      "test": "Test/00666.png",
+      "train": "Train/14/00014_00023_00019.png"
+    },
+    {
+      "test": "Test/02291.png",
+      "train": "Train/14/00014_00023_00000.png"
+    },
+    {
+      "test": "Test/03546.png",
+      "train": "Train/14/00014_00023_00013.png"
+    },
+    {
+      "test": "Test/03594.png",
+      "train": "Train/14/00014_00023_00010.png"
+    },
+    {
+      "test": "Test/04548.png",
+      "train": "Train/14/00014_00023_00006.png"
+    },
+    {
+      "test": "Test/09384.png",
+      "train": "Train/14/00014_00023_00007.png"
+    },
+    {
+      "test": "Test/09575.png",
+      "train": "Train/14/00014_00023_00016.png"
+    },
+    {
+      "test": "Test/11906.png",
+      "train": "Train/14/00014_00023_00003.png"
+    }
+  ],
+  "train_class_counts": {
+    "0": 210,
+    "1": 2220,
+    "2": 2250,
+    "3": 1410,
+    "4": 1980,
+    "5": 1860,
+    "6": 420,
+    "7": 1440,
+    "8": 1410,
+    "9": 1470,
+    "10": 2010,
+    "11": 1320,
+    "12": 2100,
+    "13": 2160,
+    "14": 780,
+    "15": 630,
+    "16": 420,
+    "17": 1110,
+    "18": 1200,
+    "19": 210,
+    "20": 360,
+    "21": 330,
+    "22": 390,
+    "23": 510,
+    "24": 270,
+    "25": 1500,
+    "26": 600,
+    "27": 240,
+    "28": 540,
+    "29": 270,
+    "30": 450,
+    "31": 780,
+    "32": 240,
+    "33": 689,
+    "34": 420,
+    "35": 1200,
+    "36": 390,
+    "37": 210,
+    "38": 2070,
+    "39": 300,
+    "40": 360,
+    "41": 240,
+    "42": 240
+  },
+  "test_class_counts": {
+    "0": 60,
+    "1": 720,
+    "2": 750,
+    "3": 450,
+    "4": 660,
+    "5": 630,
+    "6": 150,
+    "7": 450,
+    "8": 450,
+    "9": 480,
+    "10": 660,
+    "11": 420,
+    "12": 690,
+    "13": 720,
+    "14": 270,
+    "15": 210,
+    "16": 150,
+    "17": 360,
+    "18": 390,
+    "19": 60,
+    "20": 90,
+    "21": 90,
+    "22": 120,
+    "23": 150,
+    "24": 90,
+    "25": 480,
+    "26": 180,
+    "27": 60,
+    "28": 150,
+    "29": 90,
+    "30": 150,
+    "31": 270,
+    "32": 60,
+    "33": 210,
+    "34": 120,
+    "35": 390,
+    "36": 120,
+    "37": 60,
+    "38": 690,
+    "39": 90,
+    "40": 90,
+    "41": 60,
+    "42": 90
+  },
+  "findings": [
+    "LEAKAGE RISK: 8 of 12630 test images are byte-identical to train images.",
+    "LEAKAGE RISK: 8 of 12630 test images match a train image at 32x32 (content-hash duplicates).",
+    "No filename overlap between train and test sets.",
+    "No identical relative paths between train and test sets.",
+    "No duplicate images within the test set (file-hash).",
+    "Train class counts: min=210 max=2250 total=39209.",
+    "Test class counts: min=60 max=750 total=12630.",
+    "Hashing only detects exact/near-exact duplicates. It cannot rule out temporal leakage (same recording/track across splits) or augmented variants. Held-out status of the test set is therefore NOT proven by this check alone."
+  ]
+}

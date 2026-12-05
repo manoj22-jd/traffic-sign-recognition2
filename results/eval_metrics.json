@@ -1,0 +1,88 @@
+{
+  "accuracy": 0.9576405384006335,
+  "n": 12630,
+  "n_correct": 12095,
+  "n_skipped_unreadable": 0,
+  "n_classes": 43,
+  "model_path": "model\\traffic_sign_model.keras",
+  "dataset": "dataset",
+  "smoke_test": {
+    "n_requested": 10,
+    "n_ok": 10,
+    "errors": [],
+    "samples": [
+      {
+        "path": "Test/00000.png",
+        "true_class": 16,
+        "pred_class": 16,
+        "confidence": 1.0,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00001.png",
+        "true_class": 1,
+        "pred_class": 1,
+        "confidence": 0.9999866485595703,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00002.png",
+        "true_class": 38,
+        "pred_class": 38,
+        "confidence": 1.0,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00003.png",
+        "true_class": 33,
+        "pred_class": 33,
+        "confidence": 1.0,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00004.png",
+        "true_class": 11,
+        "pred_class": 11,
+        "confidence": 0.9999995231628418,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00005.png",
+        "true_class": 38,
+        "pred_class": 38,
+        "confidence": 1.0,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00006.png",
+        "true_class": 18,
+        "pred_class": 18,
+        "confidence": 1.0,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00007.png",
+        "true_class": 12,
+        "pred_class": 12,
+        "confidence": 1.0,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00008.png",
+        "true_class": 25,
+        "pred_class": 25,
+        "confidence": 1.0,
+        "status": "Recognised"
+      },
+      {
+        "path": "Test/00009.png",
+        "true_class": 35,
+        "pred_class": 35,
+        "confidence": 1.0,
+        "status": "Recognised"
+      }
+    ],
+    "passed": true
+  },
+  "evaluated_at": "2026-12-05T12:01:10.981132"
+}
