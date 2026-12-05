@@ -1,5 +1,4 @@
-trust-lab
-# Traffic Sign Recognition — Trust Lab
+#  🚦Traffic Sign Recognition 🚦
 
 <div align="center">
 
