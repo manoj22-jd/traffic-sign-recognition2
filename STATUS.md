@@ -236,3 +236,28 @@ when the app is launched.
 **Limitations:** corruption controls (interactive corrupt → predict) are deferred to a
 later M4 slice; only the precomputed curves are shown. Calibration/abstention
 remain optimistic (validation split derived from training data).
+
+## Loop 5 — M5 Model Card + Docs (2026-12-05)
+
+**Built:** rewrote `pages/2_Model_Information.py` as a true Model Card; updated `README.md`.
+
+- Model Card loads real accuracy (0.957641) from `results/eval_metrics.json` (n=12,630,
+  12,095 correct, 0 skipped); macro/weighted F1 parsed from `results/classification_report.txt`.
+- Lists limitations from BLOCKERS (B3: 8 leaked images class 14/Stop track 00023; B4: two
+  weight sets) plus calibration-on-training-derived-split, coverage-targeted abstention,
+  32x32 inputs, hand-placed occlusion, unbacked 99.29 % validation accuracy, missing
+  failure atlas.
+- Shows ECE before (0.0072) and after (0.0010) from `results/calibration.json`, plus T,
+  tau, coverage, and leakage summary table.
+- Shows input shape (32,32,3) and architecture summary; parameter count explicitly NOT
+  claimed (not persisted as artifact).
+- README now documents Trust Lab scope, how to run the app, how to run eval_m1.py /
+  calibrate_m2.py / corrupt_m3.py (with flags), verified results table with sources, and
+  full limitations. Removed unbacked "Validation accuracy 99.29 %" claim (qualified instead).
+
+**Verification:** `venv/Scripts/python -m py_compile pages/2_Model_Information.py` passed;
+module imports cleanly under venv (only Streamlit bare-mode warnings). README not
+executed. Streamlit runtime smoke not run.
+
+**Limitations:** failure atlas (UMAP embeddings) not yet implemented; app.py still
+hardcodes metrics (out of scope for this slice).

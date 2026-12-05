@@ -65,3 +65,17 @@ this file holds project-specific decisions and their rationale.
 - **D18:** Sample of 500 test images (seed 42, sorted indices). Results saved to
   `results/degradation_curves.json` with n_test_images, timestamp, data arrays.
 - **D19:** Did not modify `app.py`, `predict.py`, or `evaluate.py`.
+
+## Loop 5 — M5 Model Card + Docs (2026-12-05)
+
+- **D20:** Rewrote `pages/2_Model_Information.py` to load accuracy from
+  `results/eval_metrics.json` instead of hardcoding 95.76 %; macro/weighted F1 parsed
+  from `results/classification_report.txt` rather than hardcoded.
+- **D21:** Parameter count not claimed (not persisted as artifact); architecture summary
+  taken from `train_model.py` and verified against loaded model input/output shapes.
+- **D22:** Limitations list sourced from BLOCKERS.md (B3, B4) and loop reports; failure
+  atlas marked not-yet-implemented (no artifact) rather than mocked.
+- **D23:** README updated with Trust Lab scope, run instructions, eval-script commands,
+  verified results table with sources, and limitations; unbacked "Validation accuracy
+  99.29 %" claim qualified/removed.
+- **D24:** Did not modify `app.py` (still hardcodes metrics) — out of scope for this slice.

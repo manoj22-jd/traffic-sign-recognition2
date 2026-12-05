@@ -1,36 +1,62 @@
-# Traffic Sign Recognition System Using Deep Learning
+# Traffic Sign Recognition — Trust Lab
 
 A VTU 5th Semester CSE mini project that recognises traffic signs from images using a
 Convolutional Neural Network trained on the **German Traffic Sign Recognition Benchmark
-(GTSRB)** dataset.
+(GTSRB)** dataset. Reframed as a *Trust Lab*: instead of claiming the model is
+"accurate", the app honestly shows where sign recognition breaks and refuses to guess
+when confidence is too low.
 
 The model classifies an uploaded photo into one of **43 traffic sign classes**, shows the
-predicted sign name, and reports a confidence score. Predictions below a 80 % confidence
-threshold are reported as *Low confidence* instead of naming a sign.
+predicted sign name with **calibrated** confidence, and returns an ACCEPT / ABSTAIN
+decision using a threshold chosen on a validation split.
+
+## What the Trust Lab does
+
+- **Corruption engine** (`corrupt_m3.py`): six deterministic corruptions — fog, glare,
+  blur, rain, occlusion (hand-placed black patch), JPEG — at severity 0–5, applied to
+  the 32×32 model inputs. All randomness is seeded; output is byte-identical across runs.
+- **Calibrated confidence** (`calibrate_m2.py`): temperature scaling (T = 0.4884) fit on
+  a validation split; Expected Calibration Error (ECE) reduced from 0.0072 to 0.0010.
+- **ACCEPT / ABSTAIN badge**: abstention threshold tau = 0.9990 chosen on validation
+  (coverage-targeted: accept top 95 %, abstain bottom 5 %). On the test set this covers
+  ~87.12 % of images at ~99.32 % accuracy among accepted.
+- **Degradation curves**: precomputed offline by `corrupt_m3.py` and cached as
+  `results/degradation_curves.json` (n = 500, deterministic sample, timestamped); shown
+  on the Image Recognition page.
+- **Honesty rules**: no fabricated accuracy numbers; no "accurate", "safe", or
+  "production-ready" wording; every simplification is labelled (e.g. hand-placed
+  occlusion patch, not an adversarial attack); mock data would carry a visible MOCK badge.
+- **Failure atlas** (embeddings → UMAP) is planned but not yet implemented; no artifact
+  exists yet.
+- **Cut from scope**: voice output, LLM chat, theming, live webcam.
 
 ## How it works
 
 - **Input:** any JPG or PNG traffic sign photo.
 - **Preprocessing:** image converted to RGB, resized to 32×32, pixel values divided by 255.
 - **Model:** Conv2D(32) → MaxPool → Conv2D(64) → MaxPool → Flatten → Dense(128) →
-  Dropout(0.5) → Dense(43, softmax).
-- **Output:** predicted class, sign name, confidence score, and status.
+  Dropout(0.5) → Dense(43, softmax). Input shape (32, 32, 3).
+- **Output:** predicted class, sign name, calibrated confidence, and ACCEPT/ABSTAIN decision.
 
 ## Project structure
 
 ```
 TrafficSignRecognition_Final/
-├── app.py                     # Home page
+├── app.py                      # Home page
 ├── pages/
-│   ├── 1_Image_Recognition.py # Upload an image and get a prediction
-│   ├── 2_Model_Information.py # Metrics and training graphs
+│   ├── 1_Image_Recognition.py  # Upload an image, calibrated top-3, ACCEPT/ABSTAIN, curves
+│   ├── 2_Model_Information.py  # Model Card (real metrics + limitations)
 │   └── 3_About_Team.py        # Project credits
-├── predict.py                 # Inference helpers (model loading, preprocessing)
-├── sign_labels.py             # The 43 GTSRB class names
-├── model/                     # Trained .keras models
-├── results/                   # Evaluation reports and graphs
-├── dataset/                   # GTSRB data (not committed)
-└── requirements.txt
+├── predict.py                  # Inference helpers (model loading, preprocessing)
+├── sign_labels.py              # The 43 GTSRB class names
+├── eval_m1.py                  # M1: held-out eval + leakage check -> results/*.json
+├── calibrate_m2.py             # M2: temperature scaling + abstention threshold
+├── corrupt_m3.py               # M3: corruption engine + degradation curves
+├── model/                      # Trained .keras models
+├── results/                    # Evaluation reports, graphs, JSON artifacts
+├── dataset/                    # GTSRB data (not committed)
+├── requirements.txt
+└── AGENTS.md / STATUS.md / BLOCKERS.md / DECISIONS.md / TODO.md
 ```
 
 ## How to run locally
@@ -45,6 +71,8 @@ TrafficSignRecognition_Final/
    # source venv/bin/activate   # macOS / Linux
    ```
 
+   Use `venv/Scripts/python` (Python 3.11). The Microsoft Store `python` shim is not usable.
+
 3. Install the dependencies:
 
    ```bash
@@ -53,7 +81,7 @@ TrafficSignRecognition_Final/
 
 4. Make sure the trained model exists at `model/traffic_sign_model.keras`.
 
-5. Start the app:
+5. Start the app (run from the project root so model/results paths resolve):
 
    ```bash
    python -m streamlit run app.py
@@ -67,35 +95,84 @@ To skip the web interface and test a single image from the command line:
 python predict.py
 ```
 
-## Results
+## How to run the evaluation scripts
 
-| Metric                        | Value  |
-| ----------------------------- | ------ |
-| Validation accuracy           | 99.29 % |
-| Test accuracy (12,630 images) | 95.76 % |
-| Macro F1 score                | 0.940  |
-| Weighted F1 score             | 0.957  |
+All scripts resolve paths relative to their own file location, but run them from the
+project root with the venv interpreter:
 
-Best performing classes include **Stop** (F1 0.998) and **Yield** (F1 0.995).
-The weakest classes are **Pedestrians** (recall 0.483) and **Beware of ice/snow**
-(F1 0.749).
+```bash
+# M1 - held-out evaluation (writes results/eval_metrics.json)
+venv/Scripts/python eval_m1.py
 
-Full per-class details are in `results/classification_report.txt`. Training curves are in
-`results/accuracy.png` and `results/loss.png`, and the confusion matrix is in
-`results/confusion_matrix.png`.
+# M1 - plus train-vs-test leakage analysis (writes results/leakage_report.json)
+venv/Scripts/python eval_m1.py --leakage-check
+
+# M2 - temperature scaling + abstention threshold (writes results/calibration.json)
+venv/Scripts/python calibrate_m2.py
+
+# M3 - corruption engine + degradation curves (writes results/degradation_curves.json)
+venv/Scripts/python corrupt_m3.py
+
+# M3 - determinism check only
+venv/Scripts/python corrupt_m3.py --test-determinism
+```
+
+On macOS/Linux use `venv/bin/python` instead of `venv/Scripts/python`.
+
+
+## Results (verified)
+
+All numbers below come from artifacts in `results/`, not from README claims.
+
+| Metric | Value | Source |
+| --- | --- | --- |
+| Test accuracy (12,630 images) | 95.76 % (0.9576) | `results/eval_metrics.json` |
+| Test images evaluated | 12,630 (0 skipped) | `results/eval_metrics.json` |
+| Macro F1 score | 0.940 | `results/classification_report.txt` |
+| Weighted F1 score | 0.957 | `results/classification_report.txt` |
+| ECE before calibration | 0.0072 | `results/calibration.json` |
+| ECE after calibration | 0.0010 | `results/calibration.json` |
+| Temperature T | 0.4884 | `results/calibration.json` |
+| Abstention threshold tau | 0.9990 | `results/calibration.json` |
+| Test coverage @ tau | 87.12 % | `results/calibration.json` |
+| Test accuracy @ tau | 99.32 % | `results/calibration.json` |
+| Baseline accuracy (corruption sev 0) | 96.00 % | `results/degradation_curves.json` |
+| Leaked test images | 8 of 12,630 | `results/leakage_report.json` |
+
+Validation accuracy 99.29 % is printed to stdout by `train_model.py` only and is NOT
+backed by a saved artifact, so it is not reported as verified here.
+
+Best performing classes include **Stop** (F1 0.998) and **Yield** (F1 0.995). The
+weakest classes are **Pedestrians** (recall 0.483) and **Beware of ice/snow**
+(F1 0.749). Full per-class details are in `results/classification_report.txt`.
+Training curves are in `results/accuracy.png` and `results/loss.png`, and the confusion
+matrix is in `results/confusion_matrix.png`.
 
 ## Limitations
 
-- **High confidence does not guarantee correctness.** A prediction with 99 % confidence
-  can still be wrong.
-- The model was trained on **real GTSRB photos**, which are taken in real traffic scenes
-  under varied lighting and weather. It may struggle with **clean computer icons**,
-  clip-art, or digital renderings of signs that look different from real photographs.
-- The model only knows the 43 GTSRB classes. Signs that are not in the dataset
-  (for example Indian road signs) will still be forced into one of those 43 classes.
-- Images are resized to 32×32 before prediction, so fine details in large photos are lost.
+- **The test set is NOT fully held out.** 8 of 12,630 test images are byte-identical to
+  train images (all class 14 / Stop, recording track 00023). Reported accuracy may be
+  slightly inflated. Hashing is a lower bound; temporal leakage is not ruled out.
+- **Calibration and abstention were fit on a validation split derived from the training
+  data** (80/20, seed 42), not an independent held-out set; validation metrics are
+  optimistic (validation accuracy at tau = 100.00 %).
+- **Abstention threshold is coverage-targeted** (accept top 95 %), tau ~ 0.999, giving
+  test coverage ~ 87.12 %.
+- **Two weight sets exist** (`traffic_sign_model.keras` for metrics,
+  `traffic_sign_model_graphs.keras` for training curves); weights are not proven identical.
+- **Corruptions are applied to 32×32 model inputs**, not original-resolution images.
+- **Occlusion is a hand-placed black patch**, not an adversarial attack.
+- **Rain accuracy is non-monotonic** across severities (random drop placement).
+- The model only knows the 43 GTSRB classes; signs outside those classes are forced into
+  one of them.
+- Images are resized to 32×32 before prediction, so fine details are lost.
 - Signs that occupy only a small part of the image, or are heavily blurred or occluded,
   are likely to be misclassified.
+- High confidence does not guarantee correctness. A prediction with 99 % confidence
+  can still be wrong.
+- This is an educational/demo system. It is NOT production-ready and must not be used
+  for safety-critical decisions.
+- Failure atlas (UMAP embeddings) is not yet implemented.
 
 ## Deploying on Streamlit Community Cloud
 
@@ -124,7 +201,8 @@ Full per-class details are in `results/classification_report.txt`. Training curv
 - TensorFlow 2.21.0 / Keras 3.15.1
 - OpenCV (headless) for image processing
 - NumPy, Pillow
-- Streamlit for the web interface
+- Streamlit 1.67.0 for the web interface
+- GTSRB dataset
 
 ## Team
 
