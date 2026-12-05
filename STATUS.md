@@ -1,0 +1,140 @@
+# STATUS — Verified Project State
+
+Last updated: 2026-12-05. Everything below was read/observed directly from disk in this
+session. Nothing here is copied from README claims unless it matches a file on disk.
+
+## Phase
+
+M1 EVAL CORE COMPLETE (Loop 1) — `eval_m1.py` written and run; `results/eval_metrics.json`
+and `results/leakage_report.json` generated. Awaiting review before M2.
+
+## Environment
+
+- Project root: `C:\Users\manoj\TrafficSignRecognition_Final`
+- Branch: `trust-lab`
+- `git status`: clean (no modified/untracked files at audit time)
+- Local venv is **Python 3.11.9** and is **working**: `venv/Scripts/python` imports
+  `tensorflow 2.21.0`, `keras 3.15.1`, `numpy 2.4.6`, `opencv 5.1.0.95`, matching
+  `requirements.txt` exactly. Model loads successfully. (The earlier "broken DLL"
+  claim came from running a different interpreter; corrected in Loop 1.)
+- Installed packages (venv) vs `requirements.txt` pins — they do **not** match:
+
+  | Package | Installed | requirements.txt |
+  | --- | --- | --- |
+  | tensorflow | `2.21.0` | `tensorflow==2.21.0` |
+  | keras | `3.15.1` | `keras==3.15.1` |
+  | numpy | `2.4.6` | `numpy==2.4.6` |
+  | opencv-python-headless | `5.1.0.95` | `5.1.0.95` |
+  | pillow | `13.0.0` | `13.0.0` |
+  | streamlit | `1.67.0` | `1.67.0` |
+
+  Venv matches `requirements.txt` exactly; no DLL issue observed when using
+  `venv/Scripts/python`. System `python` shim (Microsoft Store) is not usable.
+
+## Files present
+
+Root modules: `app.py`, `predict.py`, `evaluate.py`, `train_model.py`, `train_graphs.py`,
+`sign_labels.py`, `test_class5.py`, `webcam_box.py`, `webcam_cnn.py`, `webcam_detect.py`,
+`requirements.txt`, `requirement and sign_label.py`.
+
+Pages (`pages/`): `1_Image_Recognition.py`, `2_Model_Information.py`, `3_About_Team.py`.
+
+State/docs: `STATUS.md`, `TODO.md` (empty), `BLOCKERS.md`, `DECISIONS.md`,
+`README.md`, `AGENTS.md`.
+
+## Model files (verified)
+
+- `model/traffic_sign_model.keras` — 3,879,512 bytes, dated 2026-11-27 11:18.
+  **This is the file `predict.py`, `evaluate.py` and `eval_m1.py` load.** Loadability
+  **verified in Loop 1**: loads under Keras 3.15.1; input shape `(None, 32, 32, 3)`,
+  output `(None, 43)`. Evaluated on 12,630 test images.
+- `model/traffic_sign_model_graphs.keras` — 3,879,512 bytes (identical size), dated
+  2026-11-30 12:06. Written only by `train_graphs.py`. Nothing in the app reads it.
+
+## Results artifacts (verified)
+
+- `results/classification_report.txt` — 12,630 test images, test accuracy 95.76 %,
+  macro F1 0.940, weighted F1 0.957. Dated 2026-11-28 18:43.
+- `results/confusion_matrix.png` — dated 2026-11-28 18:43 (same evaluate.py run).
+- `results/eval_metrics.json` — **new (Loop 1)**: accuracy 0.957641 (95.76 %), n=12,630,
+  12,095 correct, 0 skipped; smoke test 10/10 passed.
+- `results/leakage_report.json` — **new (Loop 1)**: 8 of 12,630 test images are byte-identical
+  to train images (all class 14 / Stop, track 00023); no filename/path overlap; no internal
+  test duplicates.
+- `results/accuracy.png`, `results/loss.png` — dated 2026-11-30 12:06 (train_graphs.py).
+- No JSON metrics file exists anywhere in `results/`. Metrics live only in the .txt report
+  and are hardcoded as strings in `app.py` / `pages/2_Model_Information.py`.
+
+## Dataset (verified)
+
+- `dataset/Train/` — 43 class subfolders (`0` … `42`).
+- `dataset/Train.csv` — columns `Width,Height,Roi.X1,Roi.Y1,Roi.X2,Roi.Y2,ClassId,Path`.
+- `dataset/Test/` — 12,630 flat PNGs (`00000.png` …) with **no** per-class subfolders.
+- `dataset/Test.csv` — same 8 columns incl. `ClassId`; 12,630 data rows. This is the
+  label source used by `evaluate.py`.
+- `dataset/Meta/` + `dataset/Meta.csv` — clean icon images used by the UI sample picker.
+
+## Known inconsistencies (observed, not fixed)
+
+1. **Metrics and graphs come from two different trained models.** The report and confusion
+   matrix (Nov 28) were produced from `traffic_sign_model.keras`; the curves (Nov 30) come
+   from `traffic_sign_model_graphs.keras`. The Model Information page presents them together
+   as if from one training run.
+2. **Both .keras files are byte-for-byte the same size** (3,879,512 bytes). This only
+   proves the architecture/serialization is identical; the parameter count was *not*
+   measured and the weights are not proven identical. Both were produced by separate runs
+   of the same architecture (one per script), so treat them as different weight sets until
+   compared.
+3. **README "Validation accuracy 99.29 %"** has no artifact backing it on disk
+   (`train_model.py` prints that number to stdout only; it was never saved).
+4. `app.py` and `pages/2_Model_Information.py` hardcode 95.76 % / 0.940 / 0.957 rather
+   than reading `results/classification_report.txt`. They agree with the report today but
+   will silently drift if the model is retrained.
+5. `requirements.txt` lists `opencv-python-headless==5.1.0.95`, which does not look like a
+   real OpenCV release version (OpenCV 5.x is not released at this pin). Not verified by
+   install; flagged for checking.
+6. Stray/unwired files at root: `webcam_box.py`, `webcam_cnn.py`, `webcam_detect.py`,
+   `test_class5.py`, `requirement and sign_label.py` (a duplicate mashup of
+   requirements + labels). None are imported by the app.
+7. **Environment claim corrected in Loop 1.** `venv/Scripts/python` provides TF 2.21.0 /
+   Keras 3.15.1 / numpy 2.4.6, matching `requirements.txt`; the model loads and the test
+   set evaluates (accuracy 0.957641, n=12,630). Metrics in `results/` are reproducible on
+   this machine via `eval_m1.py`. (The earlier claim of a broken venv was based on a
+   different interpreter.)
+8. `pages/2_Model_Information.py` has no `sys.path` problem but `page 1` inserts the root
+   dir via `sys.path.append`; `predict.py` resolves `MODEL_PATH` relative to the **current
+   working directory**, not the file, so launching Streamlit from another directory breaks
+   model loading.
+
+## Honesty rules and milestones
+
+`AGENTS.md` restored with full Trust Lab rules and milestones (Loop 0). Honesty rules
+and milestone checklist are available and were followed for this loop.
+
+## Loop 1 — M1 Eval core (2026-12-05)
+
+**Built:** `eval_m1.py` — loads model via `MODEL_PATH`/`DATASET`/`RESULTS` resolved with
+`os.path.dirname(__file__)`; smoke-tests `predict.predict_file` on 10 images; evaluates
+the full GTSRB test set; writes `results/eval_metrics.json`. Leakage analysis behind
+`--leakage-check` flag writes `results/leakage_report.json` (file-byte + 32x32 content
+MD5 hashing, filename/path overlap, internal test duplicates, class counts).
+
+**Measured (real, on this machine):**
+- Model: `model/traffic_sign_model.keras` loads (Keras 3.15.1); input (None,32,32,3),
+  output (None,43).
+- Smoke test: 10/10 images predicted, all correct, confidences ~1.0, no errors.
+- Held-out test accuracy: **0.957641** (95.76 %), n=12,630, 12,095 correct, 0 skipped.
+  Reproduces the historical 95.76 % reported in `results/classification_report.txt`.
+- Leakage: 8 of 12,630 test images are byte-identical to train images (all class 14 Stop,
+  track 00023: Test/00666, 02291, 03546, 03594, 04548, 09384, 09575, 11906 vs
+  Train/14/00014_00023_*.png). No filename overlap, no path overlap, no internal test
+  duplicates. This is a real, small held-out violation (same recording appears in both
+  splits) and means the test set is NOT fully held out. Accuracy may be slightly inflated.
+
+**Verification:** script ran twice (plain + `--leakage-check`); both JSON files written
+and parsed; exit code 0. `app.py`, `predict.py`, `evaluate.py` were not modified.
+
+**Limitations:** hashing only catches exact/near-exact duplicates; temporal leakage
+(same recording/track across splits) and augmented variants are NOT ruled out. The 8
+leaked images are a lower bound on leakage. Held-out status of the test set remains
+unproven.
