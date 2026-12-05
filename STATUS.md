@@ -209,3 +209,30 @@ non-monotonic across severities (random drop placement); reported as measured.
 - Test set held-out status unproven (B3); metrics carry that caveat.
 - Accuracy/confidence are calibrated (T=0.4884) but validation split is
   training-derived, so abstention/calibration remain optimistic.
+
+## Loop 4 — M4 Trust Lab UI (single-image page) (2026-12-05)
+
+**Built:** rewrote `pages/1_Image_Recognition.py` as the Trust Lab single-image view:
+- resolves project root (chdir + sys.path) so `model/` and `results/` load from any cwd;
+- loads `results/calibration.json` (T, tau) and `results/degradation_curves.json` (read-only, with visible fallback warnings if missing);
+- decodes uploaded/sample images to RGB and displays them;
+- runs the model via `predict.get_model`/`prepare_image`, applies temperature scaling
+  (logit recovery + divide by T + softmax), shows top-3 calibrated predictions;
+- ACCEPT/ABSTAIN badge using tau (ACCEPT if top-1 calibrated conf >= tau else
+  "ABSTAIN: Model is not confident");
+- "Degradation Curves" section plotting accuracy vs. severity for all 6 corruptions
+  via `st.line_chart` (pandas, already a Streamlit dependency);
+- honesty caveats (validation-derived calibration, held-out status unproven,
+  hand-placed occlusion patch, 32x32 inputs).
+
+**Not changed:** `app.py`, `pages/2_Model_Information.py`, `pages/3_About_Team.py`,
+`predict.py`, and all result artifacts.
+
+**Verification:** `venv/Scripts/python -m py_compile pages/1_Image_Recognition.py` passed
+(exit 0). Streamlit runtime / end-to-end prediction was NOT executed in this loop
+(no browser run); model loading and chart rendering remain to be smoke-tested
+when the app is launched.
+
+**Limitations:** corruption controls (interactive corrupt → predict) are deferred to a
+later M4 slice; only the precomputed curves are shown. Calibration/abstention
+remain optimistic (validation split derived from training data).
