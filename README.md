@@ -28,7 +28,7 @@ trust-lab
 # 🚦Traffic Sign Recognition System Using Deep Learning
 main
 
-A VTU 5th Semester CSE mini project that recognises traffic signs from images using a
+ traffic signs from images using a
 Convolutional Neural Network trained on the **German Traffic Sign Recognition Benchmark
 (GTSRB)** dataset. Reframed as a *Trust Lab*: instead of claiming the model is
 "accurate", the app honestly shows where sign recognition breaks and refuses to guess
@@ -37,6 +37,9 @@ when confidence is too low.
 The model classifies an uploaded photo into one of **43 traffic sign classes**, shows the
 predicted sign name with **calibrated** confidence, and returns an ACCEPT / ABSTAIN
 decision using a threshold chosen on a validation split.
+
+<img width="576" height="495" alt="sign_examples" src="https://github.com/user-attachments/assets/c42a195a-671e-4333-9318-00bf826ded3c" />
+
 
 ## What the Trust Lab does
 
@@ -201,27 +204,6 @@ matrix is in `results/confusion_matrix.png`.
 - This is an educational/demo system. It is NOT production-ready and must not be used
   for safety-critical decisions.
 - Failure atlas (UMAP embeddings) is not yet implemented.
-
-## Deploying on Streamlit Community Cloud
-
-1. Push this project to a public GitHub repository. **The trained model file must be
-   included** so the app can load it — if your `.gitignore` excludes `*.keras`, either
-   remove that line or commit the model with Git LFS.
-
-2. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
-
-3. Click **New app**, then select your repository, branch, and set the main file path to
-   `app.py`.
-
-4. Open **Advanced settings** and **select Python 3.11** as the runtime version.
-   This is required: **TensorFlow 2.21.0 does not support Python 3.14**, which is the
-   default interpreter for newer Streamlit Cloud deployments. The app will fail to
-   install its dependencies otherwise.
-
-5. Click **Deploy**. The first build takes a few minutes because TensorFlow is a large
-   package.
-
-6. Once deployed, upload a traffic sign photo on the **Image Recognition** page.
 
 ## Tech stack
 
